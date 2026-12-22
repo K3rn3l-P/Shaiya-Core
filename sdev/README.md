@@ -2,6 +2,19 @@
 
 `sdev` is the `ps_game.exe` server patch module. It installs server-side hooks, packet handlers, configuration loaders, and data compatibility fixes for the Shaiya-Core client.
 
+## Added in this fork
+
+Where the upstream text below differs, these points apply.
+
+- **EtainShield enforcement** (`src/etain_shield.cpp`): `[AntiSpeedHack]` and `[AntiRangeHack]` accept `LogOnly` (default `1`), `KickOnViolation` and `BanOnViolation` (default `0`). With the defaults a speed or basic-attack violation is logged, not rejected. Skill attacks out of range are rejected regardless of `LogOnly`, and are not logged. The range check uses 3D distance and adds `MovingGrace` (default `5`) for moving targets.
+- **Skillcut detection**: `[AntiCutting]` with `Enabled`, `LogOnly` (default `1`), `KickOnViolation`, `BanOnViolation`, `ChainWindowMs` (`300`), `ChainTolerance` (`1`), `DetectSkill`, `DetectNormal`, `DebugVerbose`. Logs are under `C:\ShaiyaServer\Logs\EtainShield\`.
+- **Bound items**: `[AntiDupe] BlockBoundItems` (default `1`) in `EtainShield.ini`.
+- **Rate limits** (`src/connection_guard.cpp`): 5 connections per IP per 60 seconds, 300 packets per second per connection. The values are constants in the source.
+- **Security log** (`src/security_logger.cpp`): file and database logging, automatic bans through `sp_BanUser`, session removal on logout. Client tamper reports (`0x0A01`) are handled in `src/packet_pc.cpp`.
+- **Weapon skins** (`src/weapon_skin.cpp`, `src/weapon_skin_db.cpp`): packets `0x83A` to `0x83D`, list in `Data\WeaponSkins.ini`, stored in `PS_GameData.dbo.CharWeaponSkins`.
+- **Roulette** (`include/shaiya/Roulette.cpp`): `[Info]` accepts `FeaturedRewardIndex`, `GuaranteedRewardIndex` and `GuaranteedSpinTarget`; each reward accepts `BigWinner`. Spin progress and recent winners are kept in memory.
+- **Commands** (`src/command_manager.cpp`): `/mmake <mapId> <mobId> <count> <x> <y> <z>` (mobs are removed after one hour), `/giveitem <charName> <itemType> <itemId> <count>`, `/mera <mapId> <mobId> <count> <x> <y> <z>`.
+
 ## Environment
 
 - Windows 10 or newer
@@ -31,6 +44,9 @@ Configuration::Init();
 Configuration::LoadServerConfig();
 Configuration::LoadTeleportDestinations();
 Configuration::LoadEtainShield();
+security_logger::init();
+weapon_skin_db::init();
+hook::connection_guard();
 hook::etain_shield();
 hook::item_effect();
 hook::utilities();
@@ -52,6 +68,7 @@ hook::user_shape();
 hook::user_skill();
 hook::user_status();
 hook::world_thread();
+hook::command_manager();
 Configuration::LoadItemSetData();
 Configuration::LoadItemSynthesis();
 if (Configuration::RewardBarEnabled)
@@ -64,7 +81,7 @@ if (Configuration::RouletteEnabled)
 
 ### Bootstrap And User State
 
-- Expands `CUser` allocation from `0x62A0` to `0x631C` for custom runtime state and EtainShield per-user fields.
+- Expands `CUser` allocation from `0x62A0` to `0x6320` for custom runtime state and EtainShield per-user fields.
 - Initializes custom exchange, skill ability, item quality, and synergy fields on user creation and reset.
 - Clears item set synergy state when a user leaves the world.
 - Keeps custom file loading independent from the process current directory.

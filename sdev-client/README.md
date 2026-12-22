@@ -2,6 +2,18 @@
 
 This module contains `Game.exe` hooks and client-side quality-of-life patches.
 
+## Added in this fork
+
+The feature list is in the [root README](../README.md#what-this-fork-adds). Where the upstream text below differs, these points apply:
+
+- **Launcher required.** The game closes if `SDEV_SEC_TOKEN` is not set, even with `SKIPUPDATER=1`. Nothing is initialized when a debugger is detected.
+- **Build.** Add `/p:PostBuildEventUseInBuild=false` to skip the post-build deploy script.
+- **Buff row.** Move it with `Shift` plus right mouse button instead of `F6` plus left click.
+- **Window title.** It now shows the character name, a ping value and rotating messages. The name and the ping target are fixed in `src/window.cpp`.
+- **Commands.** `/hpbars on|off`; `/eft <file> [loop [ms]]` and `/eft off`.
+- **Admin panels.** `F5` map editor, `F7` GM tools. The `F9` panel has a `Capture GM Input` option that blocks game input while GM panels are in use.
+- **Assets** (not in this repository): `assets/ui/grade2_extended.png` for extended rank icons, `pg_hp_bar.png` and `en_hp_bar.png` under `data/assets/ui/` for HP bars.
+
 ## Environment
 
 - Windows 10 or newer
@@ -188,7 +200,7 @@ This section is the client-side feature map. Every entry is installed from `Main
 - The Core chat replacement is always enabled. It hides stock chat text, records the same incoming chat stream, and renders upper/lower messages with the game's own native chat font (its `ID3DXFont`) at the native CChat coordinates — so text matches native chat exactly and is drawn in the game's text codepage directly, while resolution changes, native vertical resize, and native scroll state remain aligned. Inline emoji/GIF tokens are still drawn as ImGui textured quads over that text.
 - The welcome system message is a lifecycle behavior rather than a user-controlled panel feature.
 - The emoji/GIF picker is an in-world chat helper, not a panel module.
-- DirectInput mouse hook suppresses game click-to-move input when ImGui owns the cursor, preventing character movement behind panels.
+- DirectInput mouse hook suppresses game click-to-move input when ImGui owns the cursor while a GM panel is open and `Capture GM Input` is on. While the map editor is open, left clicks are always blocked.
 - Mouse coordinates are scaled from window-client space to DX9 backbuffer space each frame so ImGui input stays accurate at all resolutions.
 
 ## Asset Notes
